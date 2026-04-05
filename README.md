@@ -168,13 +168,61 @@ The ESPCam **does not need a static IP** — it connects outbound to the VPS.
 
 Repository: [Car-Theft-Application](https://github.com/Muhammadumer1997/Car-Theft-Application)
 
-**Only one change needed** — update the base URL in `lib/core/api_endpoints.dart`:
+Built with plain Flutter (not FlutterFlow).
+
+### 1. Clone and install dependencies
+
+```bash
+git clone https://github.com/Muhammadumer1997/Car-Theft-Application.git
+cd Car-Theft-Application
+flutter pub get
+```
+
+### 2. Set the backend URL
+
+Open `lib/core/api_endpoints.dart` and change the base URL to your VPS domain:
 
 ```dart
+// Before
+static const String baseUrl = "http://192.168.137.1:8000";
+
+// After
 static const String baseUrl = "https://yourdomain.com";
 ```
 
-The app already handles all three security stages with correct colors and labels.
+That is the **only file you need to change**.
+
+### 3. Run the app
+
+```bash
+# Android (USB debugging on)
+flutter run
+
+# Release APK
+flutter build apk --release
+# Output: build/app/outputs/flutter-apk/app-release.apk
+```
+
+### How the app works with the backend
+
+| App action | Endpoint called | What happens |
+|---|---|---|
+| Sign up | `POST /auth/signup` | Account created, JWT token saved |
+| Log in | `POST /auth/login` | JWT token saved |
+| Dashboard loads | `GET /dashboard` | Shows vehicle stage, battery, signal |
+| Auto-refresh (3 s) | `GET /dashboard` | Stage updates live as ESP32 reports |
+| Notifications tab | `GET /alerts` | Shows motion/human/clear history |
+| Delete notification | `DELETE /alerts/{id}` | Removes alert |
+
+### Security stage display
+
+| Backend `stage` value | App label | Color |
+|---|---|---|
+| `strong` | STRONG — SYSTEM ARMED | Green |
+| `moderate` | MODERATE — SUSPICIOUS ACTIVITY | Yellow |
+| `risk` | RISK — SYSTEM ALERT | Red |
+
+No code changes needed for stage display — the app already handles all three values.
 
 ---
 
