@@ -31,6 +31,10 @@ class Vehicle(Base):
     system_armed = Column(Boolean, default=True)
     updated_at = Column(DateTime, default=datetime.utcnow)
 
+    # VPS deployment: ESPCam polls these instead of backend calling ESPCam directly
+    needs_capture = Column(Boolean, default=False)   # set True when ESP32 sends "m"
+    pending_command = Column(String, default="NONE") # NONE | PROCESSING | HUMAN | CLEAR
+
     owner = relationship("User", back_populates="vehicle")
 
 

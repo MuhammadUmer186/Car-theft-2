@@ -6,3 +6,7 @@ python-jose
 python-multipart
 pydantic[email]
 python-dotenv
+requests
+ultralytics
+opencv-python-headless
+numpy
