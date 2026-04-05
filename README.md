@@ -236,3 +236,4 @@ No code changes needed for stage display — the app already handles all three v
 5. Flash ESP32   → set BACKEND_HOST + USER_ID + DEVICE_SECRET
 6. Open Flutter app → change baseUrl → run
 ```
+"# Car-Theft-Full" 
