@@ -1,21 +1,31 @@
+import os
 import numpy as np
 import cv2
 from ultralytics import YOLO
 
+# Disable any GUI/display attempt by OpenCV
+os.environ.setdefault("MPLBACKEND", "Agg")
+
 _model = None
+
+# Pre-downloaded path (set in Dockerfile); falls back to auto-download
+_WEIGHTS = os.getenv(
+    "YOLO_WEIGHTS",
+    "/root/.config/Ultralytics/yolov8n.pt"
+)
 
 
 def _get_model() -> YOLO:
     global _model
     if _model is None:
-        # yolov8n.pt is downloaded automatically (~6 MB) on first call
-        _model = YOLO("yolov8n.pt")
+        path = _WEIGHTS if os.path.exists(_WEIGHTS) else "yolov8n.pt"
+        _model = YOLO(path)
     return _model
 
 
 def detect_human(image_bytes: bytes) -> bool:
     """
-    Run YOLOv8n person detection on raw JPEG/PNG bytes.
+    Run YOLOv8n person detection on raw JPEG bytes.
     Returns True if at least one person is detected, False otherwise.
     """
     model = _get_model()
