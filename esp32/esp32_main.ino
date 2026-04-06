@@ -126,6 +126,37 @@ void setup() {
 }
 
 void loop() {
+  // ── Serial input mode (type "m" or "OK" in Serial Monitor) ──────────────
+  if (Serial.available() > 0) {
+    String input = Serial.readStringUntil('\n');
+    input.trim();
+
+    if (input == "m") {
+      Serial.println("Manual: sending m");
+      String cmd = postStatus("m");
+
+      if (cmd == "WAIT") {
+        Serial.println("Waiting for camera + CV result…");
+        for (int i = 0; i < MAX_POLLS; i++) {
+          delay(POLL_MS);
+          String result = pollCommand();
+          if (result == "HUMAN") { triggerAlarm(); break; }
+          if (result == "CLEAR") { Serial.println("Clear – no human."); break; }
+        }
+      }
+
+    } else if (input == "OK") {
+      Serial.println("Manual: sending OK");
+      postStatus("OK");
+
+    } else {
+      Serial.println("Unknown command. Type  OK  or  m");
+    }
+
+    return;  // skip sensor read this cycle
+  }
+
+  // ── Normal sensor mode ───────────────────────────────────────────────────
   bool triggered = (digitalRead(SENSOR_PIN) == HIGH);
 
   if (triggered) {
@@ -136,10 +167,8 @@ void loop() {
       for (int i = 0; i < MAX_POLLS; i++) {
         delay(POLL_MS);
         String result = pollCommand();
-
         if (result == "HUMAN") { triggerAlarm(); break; }
         if (result == "CLEAR") { Serial.println("Clear – no human."); break; }
-        // "PROCESSING" → keep polling
       }
     }
   } else {
